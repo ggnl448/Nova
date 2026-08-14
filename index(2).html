@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova — Design Studio</title>
+<script src="https://unpkg.com/konva@9/konva.min.js"></script>
+<style>
+:root{
+  --bg:#f5f5f7; --ink:#1d1d1f; --sub:#6e6e73;
+  --blue:#0071e3; --blue-d:#0058b3;
+  --card:rgba(255,255,255,.55); --card-b:rgba(255,255,255,.7);
+  --panel:#f6f6f8; --panel-b:#e3e3e6; --accent:#7b5cff;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%; overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--ink); background:var(--bg);
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none}
+input{font-family:inherit}
+::selection{background:var(--blue); color:#fff}
+
+/* ---------- LANDING ---------- */
+#landing{height:100%; overflow-y:auto; overflow-x:hidden; scroll-behavior:smooth;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #eaf1ff 0%, transparent 60%),
+    radial-gradient(1000px 500px at 90% 0%, #f3ecff 0%, transparent 55%),
+    var(--bg);
+}
+.wrap{max-width:1100px; margin:0 auto; padding:0 32px}
+nav.top{position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between;
+  padding:18px 32px; backdrop-filter:blur(20px) saturate(180%); background:rgba(245,245,247,.7);
+  border-bottom:1px solid rgba(0,0,0,.06)}
+.logo{font-weight:700; font-size:19px; letter-spacing:-.02em}
+.logo b{color:var(--blue)}
+nav.top .navbtn{background:var(--ink); color:#fff; padding:9px 20px; border-radius:980px; font-size:14px; font-weight:600}
+
+.hero{padding:110px 32px 90px; text-align:center}
+.eyebrow{display:inline-block; font-size:13px; font-weight:600; color:var(--blue); letter-spacing:.02em;
+  background:rgba(0,113,227,.1); padding:6px 14px; border-radius:980px; margin-bottom:22px}
+.hero h1{font-size:clamp(40px,7vw,84px); font-weight:700; letter-spacing:-.03em; line-height:1.04;
+  background:linear-gradient(180deg,#1d1d1f 20%,#4b4b52 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p{max-width:560px; margin:22px auto 40px; font-size:20px; line-height:1.5; color:var(--sub)}
+.cta{background:linear-gradient(180deg,#0b84ff,var(--blue-d)); color:#fff; font-size:17px; font-weight:600;
+  padding:16px 38px; border-radius:980px; box-shadow:0 10px 30px -8px rgba(0,113,227,.55); transition:transform .15s ease, box-shadow .15s ease}
+.cta:hover{transform:translateY(-2px); box-shadow:0 14px 34px -6px rgba(0,113,227,.6)}
+.cta:active{transform:translateY(0)}
+
+.section-title{text-align:center; font-size:34px; font-weight:700; letter-spacing:-.02em; margin-bottom:44px}
+
+.bento{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; padding:0 32px 100px}
+.card{background:var(--card); border:1px solid var(--card-b); backdrop-filter:blur(18px) saturate(160%);
+  border-radius:22px; padding:28px; box-shadow:0 8px 30px -12px rgba(0,0,0,.12); transition:transform .2s ease}
+.card:hover{transform:translateY(-4px)}
+.card .ic{width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:22px; margin-bottom:18px; background:linear-gradient(135deg,var(--blue),var(--accent)); color:#fff}
+.card h3{font-size:17px; font-weight:600; margin-bottom:8px}
+.card p{font-size:14px; color:var(--sub); line-height:1.5}
+
+.testi{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:0 32px 120px}
+.quote{background:rgba(255,255,255,.4); border:1px solid rgba(255,255,255,.6); backdrop-filter:blur(14px);
+  border-radius:20px; padding:26px; font-size:15px; line-height:1.6}
+.quote .stars{color:#ff9500; margin-bottom:12px; font-size:14px}
+.quote .who{margin-top:16px; font-size:13px; color:var(--sub); font-weight:600}
+
+@media(max-width:860px){.bento{grid-template-columns:repeat(2,1fr)} .testi{grid-template-columns:1fr}}
+
+/* ---------- DASHBOARD ---------- */
+#dashboard{display:none; height:100%; grid-template-columns:240px 1fr; background:#2c2c2c; color:#e6e6e6;
+  font-size:13px}
+#dashboard.active{display:grid}
+.dash-side{background:#242424; border-right:1px solid #1a1a1a; padding:16px 12px; display:flex; flex-direction:column; overflow-y:auto}
+.dash-user{display:flex; align-items:center; gap:9px; padding:6px 8px; margin-bottom:14px; border-radius:8px; cursor:default}
+.dash-avatar{width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#0071e3,#7b5cff);
+  display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff}
+.dash-user b{font-size:13px; font-weight:600}
+.dash-search{display:flex; align-items:center; gap:8px; background:#333; border-radius:7px; padding:8px 10px; margin-bottom:14px; color:#8a8a8a}
+.dash-search input{background:none; border:none; color:#e6e6e6; font-size:13px; width:100%; outline:none}
+.dash-nav-item{display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:7px; cursor:pointer; color:#c7c7c7}
+.dash-nav-item:hover{background:#333}
+.dash-nav-item.on{background:#3a3a3a; color:#fff}
+.dash-back{margin-left:auto; background:none; color:#8a8a8a; font-size:13px}
+.dash-back:hover{color:#fff}
+.dash-section-label{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#7a7a7a; margin:16px 8px 6px}
+.dash-team{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:7px; cursor:pointer; color:#c7c7c7}
+.dash-team:hover{background:#333}
+.dash-badge{margin-left:auto; font-size:10px; background:#3a3a3a; padding:2px 7px; border-radius:5px; color:#9a9a9a}
+.dash-upgrade{margin-top:auto; background:#333; border-radius:10px; padding:14px; text-align:left}
+.dash-upgrade p{font-size:12px; color:#b8b8b8; line-height:1.5; margin-bottom:10px}
+.dash-upgrade button{background:#0071e3; color:#fff; font-size:12px; font-weight:600; padding:8px 12px; border-radius:6px; width:100%}
+
+.dash-main{overflow-y:auto; padding:24px 36px}
+.dash-title{font-size:20px; font-weight:600; margin-bottom:20px}
+.dash-actions{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px}
+.dash-action{background:#333; border-radius:12px; padding:16px; display:flex; align-items:center; gap:12px;
+  transition:background .15s ease}
+.dash-action:hover{background:#3d3d3d}
+.dash-action .ic{width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; flex:none}
+.dash-action .tx{text-align:left}
+.dash-action h4{font-size:13px; font-weight:600; margin-bottom:2px}
+.dash-action span{font-size:11.5px; color:#9a9a9a}
+
+.dash-tabs{display:flex; gap:18px; border-bottom:1px solid #3a3a3a; margin-bottom:20px}
+.dash-tab{padding:10px 2px; font-size:13px; color:#9a9a9a; border-bottom:2px solid transparent; cursor:pointer; transition:color .15s ease}
+.dash-tab:hover:not(.on){color:#e6e6e6}
+.dash-tab.on{color:#fff; border-color:#0071e3; font-weight:600}
+
+.dash-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
+.dash-card{cursor:pointer}
+.dash-thumb{aspect-ratio:16/10.5; border-radius:9px; background:#3a3a3a; margin-bottom:9px; overflow:hidden;
+  position:relative; border:1px solid #3f3f3f; transition:border-color .15s ease, transform .15s ease}
+.dash-card:hover .dash-thumb{border-color:#0071e3; transform:translateY(-2px)}
+.dash-thumb.blank{background:#fff}
+.dash-thumb.grad1{background:linear-gradient(135deg,#1b1035,#0071e3)}
+.dash-thumb.grad2{background:linear-gradient(135deg,#0d1b2a,#1b2e4d)}
+.dash-thumb.grad3{background:linear-gradient(135deg,#241f13,#4a3b12)}
+.dash-thumb .dots{position:absolute; inset:0; opacity:.5;
+  background-image:radial-gradient(#5a5a5a 1px,transparent 1px); background-size:14px 14px}
+.dash-fname{font-size:12.5px; font-weight:500; color:#e6e6e6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dash-fmeta{font-size:11px; color:#8a8a8a; margin-top:2px}
+
+@media(max-width:900px){.dash-actions{grid-template-columns:repeat(2,1fr)} .dash-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ============================================================ */
+/* ---------- EDITOR (Figma-style shell) ---------- */
+/* ============================================================ */
+#editor{display:none; height:100%; grid-template-rows:38px 1fr; grid-template-columns:1fr; background:#2b2b2b}
+#editor.active{display:grid}
+
+/* -- macOS chrome bar -- */
+.mac-topbar{grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:0 12px;
+  background:#1f1f1f; border-bottom:1px solid #151515}
+.mac-lights{display:flex; gap:7px; margin-right:6px}
+.mac-lights .dot{width:11px; height:11px; border-radius:50%}
+.mac-lights .red{background:#ff5f57} .mac-lights .yellow{background:#febc2e} .mac-lights .green{background:#28c840}
+.mac-icons{display:flex; gap:2px}
+.chip-icon{width:26px; height:26px; border-radius:6px; color:#8a8a8a; font-size:13px; display:flex; align-items:center; justify-content:center}
+.chip-icon:hover{background:#333; color:#e6e6e6}
+.mac-tab{display:flex; align-items:center; gap:8px; background:#2c2c2c; border-radius:8px 8px 0 0; padding:7px 10px 7px 12px;
+  font-size:12.5px; color:#d6d6d6; margin-left:4px; max-width:220px}
+.mac-tab .tab-ic{opacity:.8}
+.mac-tab span#tabTitle{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mac-tab button{color:#7a7a7a; font-size:12px; border-radius:4px; width:16px; height:16px; display:flex; align-items:center; justify-content:center}
+.mac-tab button:hover{background:#444; color:#fff}
+.mac-tab-add{color:#7a7a7a; font-size:16px; width:24px; height:24px; border-radius:6px}
+.mac-tab-add:hover{background:#333; color:#e6e6e6}
+.mac-play{margin-left:auto; display:flex; align-items:center; gap:8px; background:#141414; border-radius:8px; padding:4px 10px; font-size:12px; color:#9a9a9a}
+.mac-play button{color:#e6e6e6; font-size:11px}
+
+.figma-shell{display:grid; grid-template-columns:240px 1fr 280px; min-height:0; background:#2c2c2c}
+
+/* -- left sidebar -- */
+.fg-left{background:#242424; border-right:1px solid #1a1a1a; overflow-y:auto; padding:10px 10px 16px; color:#d6d6d6; font-size:12.5px}
+.fg-left-top{display:flex; align-items:center; gap:6px; margin-bottom:8px}
+.fg-menu-btn{width:24px; height:24px; border-radius:6px; color:#c7c7c7; font-size:13px; display:flex; align-items:center; justify-content:center}
+.fg-menu-btn:hover{background:#333}
+.fg-file-drop{display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; color:#fff; padding:4px 6px; border-radius:6px; cursor:pointer}
+.fg-file-drop:hover{background:#333}
+.fg-file-drop .chev{font-size:10px; color:#8a8a8a}
+.fg-badges{display:flex; gap:6px; margin:2px 6px 12px}
+.fg-badges span{font-size:10.5px; padding:2px 7px; border-radius:5px}
+.fg-badges .drafts{background:#333; color:#b8b8b8}
+.fg-badges .free{background:#1c3d24; color:#3ecf6c}
+
+.fg-file-tabs{display:flex; align-items:center; gap:14px; padding:0 4px 8px; border-bottom:1px solid #333; margin-bottom:10px}
+.fg-ftab{font-size:12.5px; color:#8a8a8a; padding:4px 0; border-bottom:2px solid transparent}
+.fg-ftab.on{color:#fff; border-color:#0071e3; font-weight:600}
+.fg-ftab:hover:not(.on){color:#ccc}
+.fg-search-btn{margin-left:auto; color:#8a8a8a; font-size:12px}
+.fg-search-btn:hover{color:#fff}
+.fg-search-input{width:100%; background:#333; border:1px solid #3f3f3f; border-radius:6px; padding:6px 8px; font-size:12px; color:#e6e6e6; margin-bottom:10px; outline:none}
+.fg-search-input:focus{border-color:#0071e3}
+
+.fg-section-row{display:flex; align-items:center; padding:4px 6px 8px}
+.fg-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#8a8a8a}
+.fg-section-row button{margin-left:auto; color:#8a8a8a; font-size:14px; width:20px; height:20px; border-radius:5px}
+.fg-section-row button:hover{background:#333; color:#fff}
+
+.fg-page-item{display:flex; align-items:center; gap:7px; padding:6px 8px; border-radius:6px; cursor:pointer; color:#c7c7c7}
+.fg-page-item:hover{background:#333}
+.fg-page-item.on{background:#333; color:#fff; font-weight:600}
+.fg-page-item .pg-dot{width:6px; height:6px; border-radius:2px; background:#5a5a5a}
+.fg-page-item.on .pg-dot{background:#0071e3}
+.fg-page-item input{flex:1; background:none; border:none; color:inherit; font:inherit; outline:none}
+
+.layer-item{display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; font-size:12.5px; cursor:pointer; color:#c7c7c7}
+.layer-item:hover{background:#333}
+.layer-item.sel{background:rgba(0,113,227,.22); color:#6cb2ff; font-weight:600}
+.layer-item .dot{width:8px; height:8px; border-radius:3px; flex:none}
+.empty-hint{font-size:12px; color:#8a8a8a; padding:8px; line-height:1.5}
+
+/* -- center canvas -- */
+.fg-center{position:relative; overflow:hidden; background:#2c2c2c}
+.center-canvas-wrap{position:absolute; inset:0; background:
+  linear-gradient(#333 1px,transparent 1px),
+  linear-gradient(90deg,#333 1px,transparent 1px);
+  background-size:24px 24px; background-color:#2c2c2c}
+#stageContainer{width:100%; height:100%}
+
+.fg-dim-badge{position:absolute; z-index:4; background:#0071e3; color:#fff; font-size:11px; font-weight:600;
+  padding:3px 8px; border-radius:5px; pointer-events:none; transform:translate(-50%,10px)}
+
+.fg-bottom-toolbar{position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:5;
+  display:flex; gap:2px; background:#242424; border:1px solid #1a1a1a; border-radius:12px; padding:5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.fg-tool{width:34px; height:34px; border-radius:8px; font-size:15px; color:#c7c7c7; display:flex; align-items:center; justify-content:center}
+.fg-tool:hover:not(.active){background:#333}
+.fg-tool.active{background:#0071e3; color:#fff}
+.fg-tool[disabled]{opacity:.4; cursor:default}
+.fg-tool-sep{width:1px; background:#3a3a3a; margin:4px 3px}
+
+.fg-dev-panel{position:absolute; right:16px; bottom:76px; z-index:6; width:260px; max-height:260px; overflow:auto;
+  background:#1c1c1c; border:1px solid #333; border-radius:10px; padding:12px; font-size:11.5px; color:#a8e6a3;
+  font-family:ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+/* -- right sidebar -- */
+.fg-right{background:#242424; border-left:1px solid #1a1a1a; overflow-y:auto; color:#d6d6d6; font-size:12.5px}
+.fg-right-top{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid #333}
+.fg-avatar-drop{display:flex; align-items:center; gap:4px; width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(135deg,#0071e3,#7b5cff); color:#fff; font-size:12px; font-weight:700;
+  justify-content:center; cursor:pointer; position:relative}
+.fg-play-ic{width:26px; height:26px; border-radius:6px; color:#c7c7c7; font-size:12px; display:flex; align-items:center; justify-content:center}
+.fg-play-ic:hover{background:#333}
+.fg-share-btn{margin-left:auto; background:#0071e3; color:#fff; font-size:12.5px; font-weight:600; padding:6px 14px; border-radius:7px}
+.fg-share-btn:hover{background:#0064cc}
+
+.fg-dp-tabs{display:flex; align-items:center; gap:16px; padding:8px 12px; border-bottom:1px solid #333; position:relative}
+.fg-dp-tab{font-size:12.5px; color:#8a8a8a; padding:6px 0}
+.fg-dp-tab.on{color:#fff; font-weight:600; border-bottom:2px solid #0071e3}
+.fg-dp-tab:hover:not(.on){color:#ccc}
+.fg-zoom-drop{margin-left:auto; display:flex; align-items:center; gap:4px; font-size:12.5px; color:#c7c7c7; cursor:pointer; position:relative; padding:4px 6px; border-radius:6px}
+.fg-zoom-drop:hover{background:#333}
+.fg-zoom-menu{display:none; position:absolute; top:30px; right:0; background:#2f2f2f; border:1px solid #3f3f3f; border-radius:8px;
+  padding:4px; width:150px; box-shadow:0 10px 24px rgba(0,0,0,.45); z-index:9}
+.fg-zoom-menu.show{display:block}
+.fg-zoom-menu div{padding:7px 10px; border-radius:6px; font-size:12.5px; color:#dcdcdc}
+.fg-zoom-menu div:hover{background:#0071e3; color:#fff}
+
+.fg-panel-section{padding:14px 14px; border-bottom:1px solid #333}
+.fg-panel-section .ph{display:flex; align-items:center; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#8a8a8a; margin-bottom:10px}
+.fg-panel-section .ph .icons{margin-left:auto; display:flex; gap:2px}
+.fg-panel-section .ph button{color:#8a8a8a; font-size:13px; width:20px; height:20px; border-radius:5px}
+.fg-panel-section .ph button:hover{background:#3a3a3a; color:#fff}
+.fg-obj-title{display:flex; align-items:center; padding:12px 14px 4px; font-size:13.5px; font-weight:600; color:#fff}
+.fg-obj-title input{background:none; border:none; color:#fff; font:inherit; font-weight:600; width:100%; outline:none; border-radius:5px; padding:2px 4px}
+.fg-obj-title input:focus{background:#333}
+.fg-obj-title .icons{margin-left:auto; display:flex; gap:2px}
+.fg-obj-title button{color:#8a8a8a; font-size:13px; width:22px; height:22px; border-radius:5px}
+.fg-obj-title button:hover{background:#3a3a3a; color:#fff}
+
+.fg-align-row{display:flex; gap:2px; margin-bottom:10px}
+.fg-align-row button{flex:1; height:26px; border-radius:6px; color:#9a9a9a; font-size:13px}
+.fg-align-row button:hover{background:#333; color:#fff}
+
+.fg-row2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px}
+.fg-field{position:relative}
+.fg-field .fx-label{position:absolute; left:8px; top:50%; transform:translateY(-50%); font-size:11px; color:#8a8a8a; pointer-events:none}
+.fg-field input[type=number], .fg-field input[type=text]{width:100%; background:#333; border:1px solid transparent; border-radius:7px;
+  padding:7px 8px 7px 20px; font-size:12.5px; color:#e6e6e6; outline:none}
+.fg-field input:focus{border-color:#0071e3; background:#2a2a2a}
+.fg-icon-btn{width:30px; height:30px; border-radius:7px; background:#333; color:#c7c7c7; font-size:13px; flex:none}
+.fg-icon-btn:hover{background:#3d3d3d; color:#fff}
+.fg-icon-btn.active{background:#0071e3; color:#fff}
+.fg-inline-row{display:flex; gap:8px; align-items:center; margin-bottom:8px}
+
+.fg-fill-row{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+.fg-swatch{width:22px; height:22px; border-radius:5px; border:1px solid #444; flex:none; padding:0; overflow:hidden}
+.fg-swatch input[type=color]{width:130%; height:130%; border:none; margin:-15%; cursor:pointer; padding:0}
+.fg-fill-row input[type=text]{flex:1; background:#333; border:1px solid transparent; border-radius:6px; padding:6px 8px; font-size:12px; color:#e6e6e6; outline:none}
+.fg-fill-row input[type=text]:focus{border-color:#0071e3}
+.fg-fill-row .pct{width:50px; background:#333; border:1px solid transparent; border-radius:6px; padding:6px 6px; font-size:12px; color:#e6e6e6; outline:none; text-align:center}
+.fg-fill-row .pct:focus{border-color:#0071e3}
+.fg-fill-row button{color:#8a8a8a; font-size:13px; width:24px; height:24px; border-radius:6px}
+.fg-fill-row button:hover{background:#3a3a3a; color:#fff}
+
+.fg-add-row{display:flex; align-items:center; color:#8a8a8a; font-size:12px; cursor:pointer; padding:2px 0}
+.fg-add-row:hover{color:#fff}
+.fg-add-row .plus{margin-left:auto; font-size:14px}
+
+.fg-slider{width:100%; accent-color:#0071e3; margin-bottom:2px}
+.fg-hint{font-size:11px; color:#7a7a7a; line-height:1.7; padding:14px}
+
+.fg-shadow-row{display:flex; align-items:center; gap:8px; margin-top:8px}
+.fg-shadow-row input[type=color]{width:22px; height:22px; border-radius:5px; border:1px solid #444; padding:0}
+.fg-shadow-row input[type=range]{flex:1; accent-color:#0071e3}
+.fg-export-btn{width:100%; background:#333; color:#e6e6e6; font-size:12.5px; font-weight:600; padding:9px; border-radius:7px; margin-top:4px}
+.fg-export-btn:hover{background:#3d3d3d}
+
+@media(max-width:900px){.figma-shell{grid-template-columns:0 1fr 0} .fg-left,.fg-right{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<div id="landing">
+  <nav class="top">
+    <div class="logo">Nova<b>.</b></div>
+    <button class="navbtn" id="navStart">Открыть редактор</button>
+  </nav>
+
+  <section class="hero">
+    <span class="eyebrow">Представляем Nova Studio</span>
+    <h1>Дизайн.<br>Без границ холста.</h1>
+    <p>Бесконечный вектор-редактор прямо в браузере. Ноль установки. Максимум скорости.</p>
+    <button class="cta" id="ctaStart">Старт →</button>
+  </section>
+
+  <h2 class="section-title">Почему Nova</h2>
+  <div class="bento">
+    <div class="card"><div class="ic">✦</div><h3>Минимализм</h3><p>Интерфейс без лишнего. Инструменты появляются тогда, когда нужны.</p></div>
+    <div class="card"><div class="ic">⧉</div><h3>Бесконечный холст</h3><p>Пространство растёт вместе с вашей идеей — пан и зум без ограничений.</p></div>
+    <div class="card"><div class="ic">⌘</div><h3>Хоткеи как в проф. софте</h3><p>Copy/Paste, Undo, Delete — всё там, где ждут ваши пальцы.</p></div>
+    <div class="card"><div class="ic">◐</div><h3>Мгновенный экспорт</h3><p>PNG в один клик, в любом разрешении вашего холста.</p></div>
+  </div>
+
+  <h2 class="section-title">Что говорят дизайнеры</h2>
+  <div class="testi">
+    <div class="quote"><div class="stars">★★★★★</div>«Открывается за секунду, а ощущается как нативное приложение.»<div class="who">— Анна К., продуктовый дизайнер</div></div>
+    <div class="quote"><div class="stars">★★★★★</div>«Наконец редактор, где панель свойств не мешает думать.»<div class="who">— Дмитрий С., UI-инженер</div></div>
+    <div class="quote"><div class="stars">★★★★★</div>«Бесконечный канвас с плавным зумом — именно то, чего не хватало Figma-заменителям.»<div class="who">— Мила Р., арт-директор</div></div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashboard">
+  <div class="dash-side">
+    <div class="dash-user">
+      <div class="dash-avatar">N</div>
+      <b>Nova Studio</b>
+      <button class="dash-back" id="dashBack">← Лендинг</button>
+    </div>
+    <div class="dash-search">🔍 <input type="text" placeholder="Search for anything"></div>
+    <div class="dash-nav-item on">🕘 Recents</div>
+    <div class="dash-nav-item">📄 Drafts</div>
+    <div class="dash-nav-item">▦ All projects</div>
+    <div class="dash-section-label">Starred</div>
+    <div class="dash-team">📁 Team project</div>
+    <div class="dash-upgrade">
+      <p>Вы приближаетесь к лимиту бесплатных файлов. Обновите план, чтобы расти без ограничений.</p>
+      <button>View plans</button>
+    </div>
+  </div>
+
+  <div class="dash-main">
+    <div class="dash-title">Recents</div>
+    <div class="dash-actions">
+      <div class="dash-action" id="newDesignFile">
+        <div class="ic" style="background:#1e3a8a">✎</div>
+        <div class="tx"><h4>New design file</h4><span>Design and prototype</span></div>
+      </div>
+      <div class="dash-action">
+        <div class="ic" style="background:#5b21b6">✦</div>
+        <div class="tx"><h4>New FigJam board</h4><span>Whiteboard and diagram</span></div>
+      </div>
+      <div class="dash-action">
+        <div class="ic" style="background:#9a3412">▤</div>
+        <div class="tx"><h4>New slide deck</h4><span>Present and share</span></div>
+      </div>
+      <div class="dash-action">
+        <div class="ic" style="background:#3f3f3f">⇩</div>
+        <div class="tx"><h4>Import</h4><span>Bring in external files</span></div>
+      </div>
+    </div>
+
+    <div class="dash-tabs" id="dashTabs">
+      <div class="dash-tab on" data-tab="recent">Recently viewed</div>
+      <div class="dash-tab" data-tab="shared-files">Shared files</div>
+      <div class="dash-tab" data-tab="shared-projects">Shared projects</div>
+    </div>
+
+    <div class="dash-grid" id="dashGrid"></div>
+    <div class="empty-hint" id="dashEmpty" style="display:none; padding:40px 8px; text-align:center; font-size:13px;"></div>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="editor">
+
+  <!-- macOS-style chrome -->
+  <div class="mac-topbar">
+    <div class="mac-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+    <button class="chip-icon" id="homeIcon" title="Дашборд">⌂</button>
+    <button class="chip-icon" id="globeIcon" title="Обзор">🌐</button>
+    <div class="mac-tab">
+      <span class="tab-ic">✎</span>
+      <span id="tabTitle">Проект 1</span>
+      <button id="tabClose" title="Закрыть вкладку">✕</button>
+    </div>
+    <button class="mac-tab-add" id="tabAdd" title="Новая страница">+</button>
+    <div class="mac-play">
+      <span id="playSpeed">2x</span>
+      <button id="playBtn" title="Превью">▶</button>
+    </div>
+  </div>
+
+  <div class="figma-shell">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="fg-left">
+      <div class="fg-left-top">
+        <button class="fg-menu-btn" id="menuBtn" title="Меню">☰</button>
+        <div class="fg-file-drop" id="fileDrop">Проект 1 <span class="chev">⌄</span></div>
+      </div>
+      <div class="fg-badges"><span class="drafts">Drafts</span><span class="free">Free</span></div>
+
+      <div class="fg-file-tabs">
+        <button class="fg-ftab on" data-panel="file">File</button>
+        <button class="fg-ftab" data-panel="assets">Assets</button>
+        <button class="fg-search-btn" id="layerSearchBtn" title="Поиск слоёв">🔍</button>
+      </div>
+      <input type="text" id="layerSearch" class="fg-search-input" placeholder="Поиск слоёв..." style="display:none">
+
+      <div id="filePanel">
+        <div class="fg-section-row"><span class="fg-label">Pages</span><button id="addPage" title="Новая страница">+</button></div>
+        <div id="pagesList"></div>
+
+        <div class="fg-section-row" style="margin-top:14px"><span class="fg-label">Layers</span></div>
+        <div id="layerList"><div class="empty-hint">Холст пуст. Выберите инструмент и кликните на холсте.</div></div>
+      </div>
+
+      <div id="assetsPanel" style="display:none">
+        <div class="fg-section-row"><span class="fg-label">Components</span></div>
+        <div class="empty-hint">Пока нет сохранённых компонентов. Выделите объект и нажмите ⬢ на панели инструментов, чтобы создать компонент.</div>
+      </div>
+    </div>
+
+    <!-- CENTER CANVAS -->
+    <div class="fg-center">
+      <div class="center-canvas-wrap"><div id="stageContainer"></div></div>
+      <div class="fg-dim-badge" id="dimBadge"></div>
+
+      <div class="fg-bottom-toolbar">
+        <button class="fg-tool active" data-tool="select" title="Move (V)">↖</button>
+        <button class="fg-tool" data-tool="frame" title="Frame (F)">⬚</button>
+        <button class="fg-tool" data-tool="rect" title="Rectangle (R)">▭</button>
+        <button class="fg-tool" data-tool="pen" title="Pen (P)">✎</button>
+        <button class="fg-tool" data-tool="text" title="Text (T)">T</button>
+        <button class="fg-tool" data-tool="circle" title="Ellipse (O)">◯</button>
+        <div class="fg-tool-sep"></div>
+        <button class="fg-tool" id="componentTool" title="Компоненты (скоро)">⬢</button>
+        <button class="fg-tool" id="devModeBtn" title="Dev Mode">&lt;/&gt;</button>
+      </div>
+
+      <div id="devPanel" class="fg-dev-panel" style="display:none"></div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="fg-right">
+      <div class="fg-right-top">
+        <div class="fg-avatar-drop" id="avatarDrop" title="Аккаунт">P</div>
+        <button class="fg-play-ic" id="presentBtn" title="Запустить превью">▶</button>
+        <button class="fg-share-btn" id="shareBtn">Share</button>
+      </div>
+      <div class="fg-dp-tabs">
+        <button class="fg-dp-tab on" data-mode="design">Design</button>
+        <button class="fg-dp-tab" data-mode="prototype">Prototype</button>
+        <div class="fg-zoom-drop" id="zoomDrop">
+          <span id="zoomLabel">100%</span> <span class="chev">⌄</span>
+          <div class="fg-zoom-menu" id="zoomMenu">
+            <div data-z="50">Zoom to 50%</div>
+            <div data-z="100">Zoom to 100%</div>
+            <div data-z="200">Zoom to 200%</div>
+            <div data-z="fit">Zoom to fit</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="designPanel"></div>
+      <div id="prototypePanel" style="display:none">
+        <div class="empty-hint" style="padding:16px">Режим прототипа: соедините экраны, чтобы создать интерактивный флоу. Эта функция скоро появится.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ NAVIGATION ============ */
+const landing=document.getElementById('landing'), dashboard=document.getElementById('dashboard'), editor=document.getElementById('editor');
+
+function openDashboard(){
+  landing.style.display='none'; editor.classList.remove('active');
+  dashboard.classList.add('active');
+}
+function openLanding(){
+  dashboard.classList.remove('active'); editor.classList.remove('active');
+  landing.style.display='block';
+}
+function openEditor(){
+  dashboard.classList.remove('active'); editor.classList.add('active');
+  requestAnimationFrame(resizeStage);
+}
+
+document.getElementById('ctaStart').onclick=openDashboard;
+document.getElementById('navStart').onclick=openDashboard;
+document.getElementById('dashBack').onclick=openLanding;
+document.getElementById('newDesignFile').onclick=openEditor;
+document.getElementById('homeIcon').onclick=openDashboard;
+document.getElementById('globeIcon').onclick=openLanding;
+document.getElementById('tabClose').onclick=openDashboard;
+
+/* ---- fake file sets per tab (dashboard) ---- */
+const dashData={
+  recent:[
+    {name:'Проект 1', meta:'Edited 12 minutes ago', thumb:'dots'},
+    {name:'Инфографика новая', meta:'Edited 1 month ago', thumb:'grad2'},
+    {name:'Untitled', meta:'Edited 1 day ago', thumb:'blank'},
+    {name:'Untitled', meta:'Edited 1 day ago', thumb:'dots'},
+    {name:'Apple Emoji Library', meta:'Edited 2 months ago', thumb:'grad1'},
+    {name:'Figma basics', meta:'Edited 12 days ago', thumb:'blank'},
+    {name:'Untitled', meta:'Edited 10 days ago', thumb:'dots'},
+    {name:'Untitled', meta:'Edited 3 days ago', thumb:'dots'},
+  ],
+  'shared-files':[
+    {name:'Дизайн-система', meta:'Shared by Анна · 3 days ago', thumb:'grad1'},
+    {name:'Лендинг v2', meta:'Shared by Мила · 1 week ago', thumb:'dots'},
+    {name:'Иконки продукта', meta:'Shared by Елена · 2 weeks ago', thumb:'grad3'},
+  ],
+  'shared-projects':[
+    {name:'Marketing site', meta:'Shared project · 4 files', thumb:'grad2'},
+    {name:'Brand refresh', meta:'Shared project · 9 files', thumb:'grad1'},
+  ],
+};
+const tabLabels={
+  recent:'Здесь пока пусто.',
+  'shared-files':'Файлы, которыми с вами поделились, появятся тут.',
+  'shared-projects':'Общие проекты появятся тут.',
+};
+const dashGrid=document.getElementById('dashGrid');
+const dashEmpty=document.getElementById('dashEmpty');
+
+function renderDashGrid(tabKey){
+  const files=dashData[tabKey]||[];
+  dashGrid.innerHTML='';
+  if(!files.length){
+    dashGrid.style.display='none';
+    dashEmpty.style.display='block';
+    dashEmpty.textContent=tabLabels[tabKey]||'Здесь пока пусто.';
+    return;
+  }
+  dashGrid.style.display='grid';
+  dashEmpty.style.display='none';
+  files.forEach(f=>{
+    const el=document.createElement('div');
+    el.className='dash-card';
+    const thumbCls = f.thumb==='dots' ? '' : f.thumb;
+    el.innerHTML=`<div class="dash-thumb ${thumbCls}">${f.thumb==='dots'?'<div class="dots"></div>':''}</div>
+      <div class="dash-fname">${f.name}</div><div class="dash-fmeta">${f.meta}</div>`;
+    el.onclick=openEditor;
+    dashGrid.appendChild(el);
+  });
+}
+document.querySelectorAll('#dashTabs .dash-tab').forEach(tabEl=>{
+  tabEl.onclick=()=>{
+    document.querySelectorAll('#dashTabs .dash-tab').forEach(t=>t.classList.remove('on'));
+    tabEl.classList.add('on');
+    renderDashGrid(tabEl.dataset.tab);
+  };
+});
+renderDashGrid('recent');
+
+/* ============ EDITOR CORE (Konva) ============ */
+const container=document.getElementById('stageContainer');
+const stage=new Konva.Stage({container, width:container.clientWidth, height:container.clientHeight, draggable:false});
+const layer=new Konva.Layer(); stage.add(layer);
+const tr=new Konva.Transformer({rotateEnabled:true, borderStroke:'#0071e3', anchorStroke:'#0071e3', anchorFill:'#fff', anchorSize:8, keepRatio:false});
+layer.add(tr);
+
+let tool='select', selected=null, counters={rect:0,circle:0,text:0,frame:0,pen:0};
+let spaceDown=false, isPanning=false, panLast=null;
+let clipboard=null;
+let lockRatio=false;
+let penDrawing=null;
+
+function resizeStage(){stage.width(container.clientWidth); stage.height(container.clientHeight);}
+window.addEventListener('resize', resizeStage);
+
+/* ---- bottom toolbar ---- */
+document.querySelectorAll('.fg-tool[data-tool]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.fg-tool[data-tool]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); tool=b.dataset.tool;
+  stage.container().style.cursor= tool==='select'?'default':'crosshair';
+});
+document.getElementById('componentTool').onclick=()=>{
+  if(!selected){ alert('Выделите объект, чтобы превратить его в компонент.'); return; }
+  selected.name('⬢ '+selected.name());
+  refreshLayers();
+};
+document.getElementById('devModeBtn').onclick=()=>{
+  const p=document.getElementById('devPanel');
+  const btn=document.getElementById('devModeBtn');
+  const show = p.style.display==='none';
+  p.style.display= show?'block':'none';
+  btn.classList.toggle('active', show);
+  if(show) renderDevPanel();
+};
+function renderDevPanel(){
+  const p=document.getElementById('devPanel');
+  if(!selected){ p.textContent='/* Выделите объект,\n   чтобы увидеть его CSS-параметры */'; return; }
+  const isCircle=selected.shapeType==='circle';
+  const w=Math.round(isCircle?selected.radius()*2*selected.scaleX():selected.width()*selected.scaleX());
+  const h=Math.round(isCircle?selected.radius()*2*selected.scaleY():selected.height()*selected.scaleY());
+  p.textContent =
+`.${(selected.name()||'layer').toLowerCase().replace(/\s+/g,'-')} {
+  position: absolute;
+  left: ${Math.round(selected.x())}px;
+  top: ${Math.round(selected.y())}px;
+  width: ${w}px;
+  height: ${h}px;
+  background: ${selected.fill?selected.fill():'transparent'};
+  opacity: ${selected.opacity? selected.opacity():1};
+  transform: rotate(${Math.round(selected.rotation?selected.rotation():0)}deg);
+}`;
+}
+
+/* ---- shape factory ---- */
+function makeShape(type, x, y){
+  let node;
+  const kind = type==='frame' ? 'rect' : type;
+  if(kind==='rect'){
+    counters[type]++;
+    node=new Konva.Rect({x, y, width:140, height:90,
+      fill: type==='frame' ? '#ffffff' : '#0071e3',
+      stroke: type==='frame' ? '#0071e3' : '#0058b3', strokeWidth: type==='frame'?1:0,
+      dash: type==='frame' ? undefined : undefined,
+      cornerRadius:6, name:(type==='frame'?'Frame ':'Rectangle ')+counters[type], draggable:true});
+  } else if(kind==='circle'){
+    counters.circle++;
+    node=new Konva.Circle({x, y, radius:60, fill:'#7b5cff', stroke:'#5a3fd6', strokeWidth:0, name:'Ellipse '+counters.circle, draggable:true});
+  } else if(kind==='text'){
+    counters.text++;
+    node=new Konva.Text({x, y, text:'Текст', fontSize:24, fontFamily:'inherit', fill:'#1d1d1f', name:'Text '+counters.text, draggable:true});
+  }
+  node.shapeType = kind;
+  node.isFrame = type==='frame';
+  wireNode(node, kind);
+  layer.add(node);
+  refreshLayers();
+  pushHistory();
+  return node;
+}
+function wireNode(node, kind){
+  node.on('click tap', e=>{e.cancelBubble=true; select(node);});
+  node.on('dragmove transform', ()=>{if(selected===node){ syncProps(); updateDimBadge(); }});
+  node.on('dragend transform', ()=>{ if(document.getElementById('devPanel').style.display!=='none') renderDevPanel(); });
+  node.on('dblclick dbltap', ()=>{ if(kind==='text'){ const t=prompt('Текст:', node.text()); if(t!==null){node.text(t); layer.batchDraw(); if(selected===node) syncProps();} }});
+}
+
+/* ---- selection ---- */
+function select(node){
+  selected=node; tr.nodes(node?[node]:[]); layer.batchDraw();
+  refreshLayers(); syncProps(); updateDimBadge();
+  if(document.getElementById('devPanel').style.display!=='none') renderDevPanel();
+}
+stage.on('click tap', e=>{ if(e.target===stage) select(null); });
+
+function updateDimBadge(){
+  const badge=document.getElementById('dimBadge');
+  if(!selected){ badge.style.display='none'; return; }
+  const isCircle=selected.shapeType==='circle';
+  const w=Math.round(isCircle?selected.radius()*2*selected.scaleX():selected.width()*selected.scaleX());
+  const h=Math.round(isCircle?selected.radius()*2*selected.scaleY():selected.height()*selected.scaleY());
+  const box=selected.getClientRect({skipTransform:false});
+  badge.style.display='block';
+  badge.style.left=(box.x+box.width/2)+'px';
+  badge.style.top=(box.y+box.height)+'px';
+  badge.textContent=`${w} × ${h}`;
+}
+
+/* ---- click-to-create / pan / draw handling ---- */
+stage.on('mousedown touchstart', e=>{
+  if(spaceDown){ isPanning=true; panLast=stage.getPointerPosition(); stage.container().style.cursor='grabbing'; return; }
+  if(tool==='pen' && e.target===stage){
+    const p=stage.getPointerPosition();
+    const real={x:(p.x-stage.x())/stage.scaleX(), y:(p.y-stage.y())/stage.scaleY()};
+    counters.pen++;
+    penDrawing=new Konva.Line({points:[real.x,real.y], stroke:'#1d1d1f', strokeWidth:3, lineCap:'round', lineJoin:'round', name:'Path '+counters.pen, draggable:true});
+    penDrawing.shapeType='pen';
+    layer.add(penDrawing);
+    return;
+  }
+  if(tool!=='select' && tool!=='pen' && e.target===stage){
+    const p=stage.getPointerPosition();
+    const real={x:(p.x-stage.x())/stage.scaleX(), y:(p.y-stage.y())/stage.scaleY()};
+    const node=makeShape(tool, real.x, real.y);
+    select(node);
+    document.querySelector('.fg-tool[data-tool="select"]').click();
+  }
+});
+stage.on('mousemove touchmove', ()=>{
+  if(isPanning){
+    const p=stage.getPointerPosition();
+    stage.position({x:stage.x()+p.x-panLast.x, y:stage.y()+p.y-panLast.y});
+    panLast=p; stage.batchDraw();
+    return;
+  }
+  if(penDrawing){
+    const p=stage.getPointerPosition();
+    const real={x:(p.x-stage.x())/stage.scaleX(), y:(p.y-stage.y())/stage.scaleY()};
+    const pts=penDrawing.points().concat([real.x,real.y]);
+    penDrawing.points(pts); layer.batchDraw();
+  }
+});
+window.addEventListener('mouseup', ()=>{
+  isPanning=false;
+  stage.container().style.cursor= spaceDown?'grab':(tool==='select'?'default':'crosshair');
+  if(penDrawing){
+    wireNode(penDrawing,'pen');
+    select(penDrawing); refreshLayers(); pushHistory();
+    penDrawing=null;
+    document.querySelector('.fg-tool[data-tool="select"]').click();
+  }
+});
+
+/* ---- space to pan ---- */
+window.addEventListener('keydown', e=>{
+  if(e.code==='Space' && !spaceDown){ spaceDown=true; if(!isPanning) stage.container().style.cursor='grab'; }
+});
+window.addEventListener('keyup', e=>{
+  if(e.code==='Space'){ spaceDown=false; stage.container().style.cursor= tool==='select'?'default':'crosshair'; }
+});
+
+/* ---- zoom (ctrl+wheel + dropdown) ---- */
+function setZoomLabel(v){ document.getElementById('zoomLabel').textContent=Math.round(v*100)+'%'; }
+stage.on('wheel', e=>{
+  if(!e.evt.ctrlKey){ return; }
+  e.evt.preventDefault();
+  const scaleBy=1.06, old=stage.scaleX();
+  const p=stage.getPointerPosition();
+  const mp={x:(p.x-stage.x())/old, y:(p.y-stage.y())/old};
+  let ns=e.evt.deltaY<0? old*scaleBy : old/scaleBy;
+  ns=Math.max(0.1, Math.min(8, ns));
+  stage.scale({x:ns,y:ns});
+  stage.position({x:p.x-mp.x*ns, y:p.y-mp.y*ns});
+  stage.batchDraw();
+  setZoomLabel(ns);
+});
+function zoomTo(val){
+  const old=stage.scaleX();
+  let ns = val/100;
+  const c={x:stage.width()/2, y:stage.height()/2};
+  const mp={x:(c.x-stage.x())/old, y:(c.y-stage.y())/old};
+  stage.scale({x:ns,y:ns});
+  stage.position({x:c.x-mp.x*ns, y:c.y-mp.y*ns});
+  stage.batchDraw();
+  setZoomLabel(ns);
+}
+function zoomFit(){
+  const shapes=layer.getChildren(n=>n!==tr && n.shapeType);
+  if(!shapes.length){ zoomTo(100); return; }
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  shapes.forEach(n=>{ const b=n.getClientRect({skipTransform:false});
+    minX=Math.min(minX,b.x); minY=Math.min(minY,b.y); maxX=Math.max(maxX,b.x+b.width); maxY=Math.max(maxY,b.y+b.height); });
+  const w=maxX-minX, h=maxY-minY;
+  const ns=Math.max(0.1, Math.min(4, Math.min(stage.width()/(w+120), stage.height()/(h+120))));
+  stage.scale({x:ns,y:ns});
+  stage.position({x:stage.width()/2-(minX+w/2)*ns, y:stage.height()/2-(minY+h/2)*ns});
+  stage.batchDraw();
+  setZoomLabel(ns);
+}
+const zoomDrop=document.getElementById('zoomDrop'), zoomMenu=document.getElementById('zoomMenu');
+zoomDrop.addEventListener('click', e=>{ e.stopPropagation(); zoomMenu.classList.toggle('show'); });
+window.addEventListener('click', ()=>zoomMenu.classList.remove('show'));
+zoomMenu.querySelectorAll('div').forEach(item=>{
+  item.onclick=()=>{ const z=item.dataset.z; if(z==='fit') zoomFit(); else zoomTo(+z); zoomMenu.classList.remove('show'); };
+});
+
+/* ---- Design / Prototype tabs ---- */
+document.querySelectorAll('.fg-dp-tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.fg-dp-tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  const isDesign=t.dataset.mode==='design';
+  document.getElementById('designPanel').style.display= isDesign?'block':'none';
+  document.getElementById('prototypePanel').style.display= isDesign?'none':'block';
+});
+
+/* ---- File / Assets tabs (left sidebar) ---- */
+document.querySelectorAll('.fg-ftab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.fg-ftab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  const isFile=t.dataset.panel==='file';
+  document.getElementById('filePanel').style.display= isFile?'block':'none';
+  document.getElementById('assetsPanel').style.display= isFile?'none':'block';
+});
+
+/* ---- layer search ---- */
+const layerSearchBtn=document.getElementById('layerSearchBtn'), layerSearch=document.getElementById('layerSearch');
+layerSearchBtn.onclick=()=>{
+  const show = layerSearch.style.display==='none';
+  layerSearch.style.display = show?'block':'none';
+  if(show) layerSearch.focus(); else { layerSearch.value=''; refreshLayers(); }
+};
+layerSearch.oninput=()=>refreshLayers();
+
+/* ---- pages (left sidebar) ---- */
+let pages=['Page 1'], activePage=0;
+function renderPages(){
+  const list=document.getElementById('pagesList');
+  list.innerHTML='';
+  pages.forEach((name,i)=>{
+    const el=document.createElement('div');
+    el.className='fg-page-item'+(i===activePage?' on':'');
+    el.innerHTML=`<span class="pg-dot"></span><span>${name}</span>`;
+    el.onclick=()=>{ activePage=i; renderPages(); };
+    list.appendChild(el);
+  });
+}
+document.getElementById('addPage').onclick=()=>{
+  pages.push('Page '+(pages.length+1));
+  activePage=pages.length-1;
+  renderPages();
+};
+renderPages();
+
+/* ---- top chrome: tab title synced with file name, "+" adds page ---- */
+document.getElementById('tabAdd').onclick=()=>document.getElementById('addPage').click();
+document.getElementById('fileDrop').onclick=()=>{
+  const n=prompt('Название проекта:', document.getElementById('tabTitle').textContent);
+  if(n){ document.getElementById('tabTitle').textContent=n; document.getElementById('fileDrop').firstChild.textContent=n+' '; }
+};
+
+/* ---- share / present (decorative but responsive) ---- */
+document.getElementById('shareBtn').onclick=()=>alert('Ссылка на файл скопирована в буфер обмена (демо).');
+document.getElementById('presentBtn').onclick=()=>alert('Запуск превью (демо).');
+document.getElementById('playBtn').onclick=()=>alert('Предпросмотр прототипа (демо).');
+document.getElementById('avatarDrop').onclick=()=>alert('Аккаунт: гость · Nova Studio (демо).');
+document.getElementById('menuBtn').onclick=()=>alert('Меню файла: New, Open, Duplicate, Export (демо).');
+
+/* ---- layers panel ---- */
+function refreshLayers(){
+  const list=document.getElementById('layerList');
+  const q=(layerSearch.value||'').toLowerCase();
+  let shapes=layer.getChildren(n=>n!==tr && n.shapeType);
+  if(q) shapes=shapes.filter(n=>n.name().toLowerCase().includes(q));
+  if(!shapes.length){ list.innerHTML=`<div class="empty-hint">${q?'Ничего не найдено.':'Холст пуст. Выберите инструмент и кликните на холсте.'}</div>`; return; }
+  list.innerHTML='';
+  shapes.slice().reverse().forEach(node=>{
+    const el=document.createElement('div');
+    el.className='layer-item'+(node===selected?' sel':'');
+    const color = node.shapeType==='text' ? '#1d1d1f' : (node.fill?node.fill():'#999');
+    el.innerHTML=`<span class="dot" style="background:${color}"></span><span>${node.name()}</span>`;
+    el.onclick=()=>select(node);
+    list.appendChild(el);
+  });
+}
+
+/* ---- properties panel (Figma-style sections) ---- */
+function syncProps(){
+  const panel=document.getElementById('designPanel');
+  if(!selected){
+    panel.innerHTML=`<div class="fg-hint">Выберите объект на холсте, чтобы редактировать его параметры.<br><br>
+      Space+Drag — панорама<br>Ctrl+Wheel — зум<br>Delete — удалить<br>Ctrl+C / Ctrl+V — копия<br>Ctrl+Z — отменить</div>`;
+    return;
+  }
+  const isCircle=selected.shapeType==='circle';
+  const isText=selected.shapeType==='text';
+  const isPen=selected.shapeType==='pen';
+  const w = isCircle? selected.radius()*2*selected.scaleX() : (isPen?0:selected.width()*selected.scaleX());
+  const h = isCircle? selected.radius()*2*selected.scaleY() : (isPen?0:selected.height()*selected.scaleY());
+  const fill = selected.fill? selected.fill():'#000000';
+  const stroke = selected.stroke? (selected.stroke()||'#000000'):'#000000';
+  const opacity = selected.opacity? Math.round(selected.opacity()*100):100;
+  const rotation = Math.round(selected.rotation? selected.rotation():0);
+  const radius = (selected.cornerRadius? selected.cornerRadius():0) || 0;
+
+  panel.innerHTML=`
+    <div class="fg-obj-title">
+      <input id="pName" type="text" value="${selected.name()}">
+      <div class="icons">
+        <button id="btnFlipH" title="Отразить по горизонтали">⇋</button>
+        <button id="btnFlipV" title="Отразить по вертикали">⇵</button>
+        <button id="btnMore" title="Ещё">⋯</button>
+      </div>
+    </div>
+
+    <div class="fg-panel-section">
+      <div class="ph">Position</div>
+      <div class="fg-align-row">
+        <button data-align="left" title="Align left">⊢</button>
+        <button data-align="hcenter" title="Align horizontal centers">⊣⊢</button>
+        <button data-align="right" title="Align right">⊣</button>
+        <button data-align="top" title="Align top">⊤</button>
+        <button data-align="vcenter" title="Align vertical centers">⊤⊥</button>
+        <button data-align="bottom" title="Align bottom">⊥</button>
+      </div>
+      <div class="fg-row2">
+        <div class="fg-field"><span class="fx-label">X</span><input id="pX" type="number" value="${Math.round(selected.x())}"></div>
+        <div class="fg-field"><span class="fx-label">Y</span><input id="pY" type="number" value="${Math.round(selected.y())}"></div>
+      </div>
+      <div class="fg-row2">
+        <div class="fg-field"><span class="fx-label">∠</span><input id="pRot" type="number" value="${rotation}"></div>
+        <div class="fg-field">${!isText&&!isPen?`<span class="fx-label">⛯</span><input id="pRadius" type="number" value="${Math.round(radius)}">`:''}</div>
+      </div>
+    </div>
+
+    <div class="fg-panel-section">
+      <div class="ph">Layout<div class="icons"><button id="lockRatioBtn" class="${lockRatio?'active':''}" title="Constrain proportions">🔗</button></div></div>
+      <div class="fg-row2">
+        <div class="fg-field"><span class="fx-label">W</span><input id="pW" type="number" value="${Math.round(w)}"></div>
+        <div class="fg-field"><span class="fx-label">H</span><input id="pH" type="number" value="${Math.round(h)}"></div>
+      </div>
+    </div>
+
+    <div class="fg-panel-section">
+      <div class="ph">Appearance</div>
+      <div class="fg-inline-row">
+        <input id="pOpacity" type="range" min="0" max="100" value="${opacity}" class="fg-slider">
+        <input id="pOpacityNum" type="number" min="0" max="100" value="${opacity}" style="width:52px; background:#333; border:1px solid transparent; border-radius:6px; padding:5px; color:#e6e6e6; font-size:12px; text-align:center">
+      </div>
+      <div class="fg-add-row" id="addEffectRow"><span>+ Drop shadow</span><span class="plus">＋</span></div>
+      <div id="shadowRow"></div>
+    </div>
+
+    <div class="fg-panel-section">
+      <div class="ph">Fill<div class="icons"><button id="pVisBtn" title="Показать/скрыть">${selected.visible()===false?'🚫':'👁'}</button></div></div>
+      <div class="fg-fill-row">
+        <span class="fg-swatch"><input id="pFill" type="color" value="${toHex(fill)}"></span>
+        <input type="text" id="pFillHex" value="${toHex(fill).toUpperCase()}">
+        <input type="text" class="pct" id="pFillPct" value="100">
+        <button id="pFillRemove" title="Удалить заливку">−</button>
+      </div>
+    </div>
+
+    ${!isText?`
+    <div class="fg-panel-section">
+      <div class="ph">Stroke<div class="icons"><button id="addStrokeBtn">＋</button></div></div>
+      <div id="strokeRow">
+      ${selected.strokeWidth&&selected.strokeWidth()>0?`
+        <div class="fg-fill-row">
+          <span class="fg-swatch"><input id="pStroke" type="color" value="${toHex(stroke)}"></span>
+          <input type="text" id="pStrokeHex" value="${toHex(stroke).toUpperCase()}">
+          <input type="text" class="pct" id="pStrokeW" value="${selected.strokeWidth()}">
+          <button id="pStrokeRemove" title="Удалить обводку">−</button>
+        </div>`:''}
+      </div>
+    </div>`:''}
+
+    <div class="fg-panel-section" style="border-bottom:none">
+      <div class="ph">Export</div>
+      <button class="fg-export-btn" id="exportSelBtn">Export PNG · 2x</button>
+    </div>
+
+    <div class="fg-hint">Space+Drag — панорама · Ctrl+Wheel — зум · Delete — удалить · Ctrl+C/V — копия · Ctrl+Z — отменить</div>
+  `;
+
+  // -- wire fields --
+  const $=id=>document.getElementById(id);
+  $('pName').oninput=e=>{selected.name(e.target.value); refreshLayers();};
+
+  $('pX').oninput=e=>{selected.x(+e.target.value); layer.batchDraw(); updateDimBadge();};
+  $('pY').oninput=e=>{selected.y(+e.target.value); layer.batchDraw(); updateDimBadge();};
+  $('pRot').oninput=e=>{selected.rotation(+e.target.value); layer.batchDraw();};
+  const pr=$('pRadius'); if(pr) pr.oninput=e=>{ if(selected.cornerRadius){ selected.cornerRadius(+e.target.value); layer.batchDraw(); } };
+
+  $('pW').oninput=e=>{
+    const val=+e.target.value;
+    if(isCircle){ selected.radius(val/2); if(lockRatio) selected.radius(val/2); }
+    else { const ratio=h/w||1; selected.width(val); selected.scaleX(1); if(lockRatio){ selected.height(val*ratio); selected.scaleY(1); } }
+    layer.batchDraw(); updateDimBadge(); if(lockRatio) syncProps();
+  };
+  $('pH').oninput=e=>{
+    const val=+e.target.value;
+    if(isCircle){ selected.radius(val/2); }
+    else { const ratio=w/h||1; selected.height(val); selected.scaleY(1); if(lockRatio){ selected.width(val*ratio); selected.scaleX(1); } }
+    layer.batchDraw(); updateDimBadge(); if(lockRatio) syncProps();
+  };
+  $('lockRatioBtn').onclick=()=>{ lockRatio=!lockRatio; syncProps(); };
+
+  $('pOpacity').oninput=e=>{ selected.opacity(+e.target.value/100); $('pOpacityNum').value=e.target.value; layer.batchDraw(); };
+  $('pOpacityNum').oninput=e=>{ selected.opacity(+e.target.value/100); $('pOpacity').value=e.target.value; layer.batchDraw(); };
+
+  $('pFill').oninput=e=>{ selected.fill(e.target.value); $('pFillHex').value=e.target.value.toUpperCase(); layer.batchDraw(); refreshLayers(); };
+  $('pFillHex').oninput=e=>{ let v=e.target.value; if(/^#([0-9A-Fa-f]{6})$/.test(v)){ selected.fill(v); $('pFill').value=v; layer.batchDraw(); refreshLayers(); } };
+  $('pFillRemove').onclick=()=>{ selected.fill('transparent'); layer.batchDraw(); refreshLayers(); syncProps(); };
+  $('pVisBtn').onclick=()=>{ selected.visible(selected.visible()===false); layer.batchDraw(); syncProps(); };
+
+  $('btnFlipH').onclick=()=>{ selected.scaleX(selected.scaleX()*-1); layer.batchDraw(); };
+  $('btnFlipV').onclick=()=>{ selected.scaleY(selected.scaleY()*-1); layer.batchDraw(); };
+  $('btnMore').onclick=()=>{
+    const act=prompt('Действие: duplicate / delete', 'duplicate');
+    if(act==='duplicate') duplicateSelected();
+    if(act==='delete'){ selected.destroy(); select(null); layer.batchDraw(); refreshLayers(); pushHistory(); }
+  };
+
+  document.querySelectorAll('.fg-align-row [data-align]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.align; const sw=stage.width(), sh=stage.height();
+    const box=selected.getClientRect({skipTransform:false});
+    const cx=(sw/2-stage.x())/stage.scaleX(), cy=(sh/2-stage.y())/stage.scaleY();
+    if(a==='left') selected.x(selected.x()-box.x/stage.scaleX()+ (10));
+    if(a==='right') selected.x(selected.x()+( (sw-stage.x())/stage.scaleX()-box.width-box.x/stage.scaleX())-10+box.x/stage.scaleX()-box.x/stage.scaleX());
+    if(a==='top') selected.y(selected.y()-box.y/stage.scaleY()+10);
+    if(a==='hcenter') selected.x(cx-box.width/2);
+    if(a==='vcenter') selected.y(cy-box.height/2);
+    if(a==='bottom') selected.y(selected.y()+((sh)/stage.scaleY()-box.height)-selected.y());
+    layer.batchDraw(); updateDimBadge();
+  });
+
+  $('addEffectRow').onclick=()=>{
+    selected.shadowColor('#000000'); selected.shadowBlur(12); selected.shadowOpacity(0.35); selected.shadowOffset({x:0,y:4});
+    layer.batchDraw(); renderShadowRow();
+  };
+  function renderShadowRow(){
+    const row=$('shadowRow');
+    if(!selected.shadowColor || !selected.shadowBlur || selected.shadowOpacity()===undefined || !selected.shadowOpacity()){ row.innerHTML=''; return; }
+    row.innerHTML=`<div class="fg-shadow-row">
+      <input id="shColor" type="color" value="${toHex(selected.shadowColor()||'#000000')}">
+      <input id="shBlur" type="range" min="0" max="60" value="${selected.shadowBlur()||0}">
+      <button id="shRemove">−</button>
+    </div>`;
+    $('shColor').oninput=e=>{selected.shadowColor(e.target.value); layer.batchDraw();};
+    $('shBlur').oninput=e=>{selected.shadowBlur(+e.target.value); layer.batchDraw();};
+    $('shRemove').onclick=()=>{selected.shadowOpacity(0); layer.batchDraw(); renderShadowRow();};
+  }
+  renderShadowRow();
+
+  const ps=$('pStroke'), psh=$('pStrokeHex'), psw=$('pStrokeW'), psr=$('pStrokeRemove');
+  if(ps){
+    ps.oninput=e=>{selected.stroke(e.target.value); psh.value=e.target.value.toUpperCase(); layer.batchDraw();};
+    psh.oninput=e=>{ if(/^#([0-9A-Fa-f]{6})$/.test(e.target.value)){ selected.stroke(e.target.value); ps.value=e.target.value; layer.batchDraw(); } };
+    psw.oninput=e=>{selected.strokeWidth(+e.target.value||0); layer.batchDraw();};
+    psr.onclick=()=>{selected.strokeWidth(0); layer.batchDraw(); syncProps();};
+  }
+  const addStroke=$('addStrokeBtn');
+  if(addStroke) addStroke.onclick=()=>{ selected.stroke('#0071e3'); selected.strokeWidth(2); layer.batchDraw(); syncProps(); };
+
+  $('exportSelBtn').onclick=()=>{
+    const box=selected.getClientRect({skipTransform:false});
+    const url=stage.toDataURL({x:box.x, y:box.y, width:box.width, height:box.height, pixelRatio:2});
+    const a=document.createElement('a'); a.href=url; a.download=(selected.name()||'export')+'.png'; a.click();
+  };
+}
+function toHex(c){
+  if(!c) return '#000000';
+  if(c[0]==='#') return c.length===7?c:'#000000';
+  const m=(c+'').match(/\d+/g); if(!m) return '#000000';
+  return '#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');
+}
+function duplicateSelected(){
+  if(!selected) return;
+  const obj=selected.toObject();
+  let node;
+  if(obj.className==='Rect') node=new Konva.Rect(obj.attrs);
+  else if(obj.className==='Circle') node=new Konva.Circle(obj.attrs);
+  else if(obj.className==='Line') node=new Konva.Line(obj.attrs);
+  else node=new Konva.Text(obj.attrs);
+  node.x(node.x()+24); node.y(node.y()+24);
+  const kind = obj.className==='Rect'?'rect':obj.className==='Circle'?'circle':obj.className==='Line'?'pen':'text';
+  node.shapeType=kind;
+  counters[kind]=(counters[kind]||0)+1; node.name(kind[0].toUpperCase()+kind.slice(1)+' '+counters[kind]);
+  node.draggable(true);
+  wireNode(node, kind);
+  layer.add(node); select(node); refreshLayers(); pushHistory();
+}
+
+/* ---- history (undo) ---- */
+let history=[], skip=false;
+function pushHistory(){
+  if(skip) return;
+  const json=layer.getChildren(n=>n!==tr && n.shapeType).map(n=>n.toObject());
+  history.push(JSON.stringify(json));
+  if(history.length>50) history.shift();
+}
+function undo(){
+  if(history.length<2) return;
+  history.pop();
+  const snap=JSON.parse(history[history.length-1]||'[]');
+  skip=true;
+  layer.getChildren(n=>n!==tr && n.shapeType).slice().forEach(n=>n.destroy());
+  select(null);
+  snap.forEach(obj=>{
+    let node;
+    if(obj.className==='Rect') node=new Konva.Rect(obj.attrs);
+    else if(obj.className==='Circle') node=new Konva.Circle(obj.attrs);
+    else if(obj.className==='Line') node=new Konva.Line(obj.attrs);
+    else node=new Konva.Text(obj.attrs);
+    const kind = obj.className==='Rect'?'rect':obj.className==='Circle'?'circle':obj.className==='Line'?'pen':'text';
+    node.shapeType = kind;
+    node.draggable(true);
+    wireNode(node, kind);
+    layer.add(node);
+  });
+  tr.moveToTop(); layer.batchDraw();
+  refreshLayers();
+  skip=false;
+}
+pushHistory();
+
+/* ---- hotkeys ---- */
+window.addEventListener('keydown', e=>{
+  if(!editor.classList.contains('active')) return;
+  const tag=document.activeElement.tagName;
+  if(tag==='INPUT' || tag==='TEXTAREA') return;
+
+  if((e.key==='Delete'||e.key==='Backspace') && selected){
+    selected.destroy(); select(null); layer.batchDraw(); refreshLayers(); pushHistory();
+  }
+  if(e.ctrlKey && e.key==='c' && selected){
+    clipboard=selected.toObject();
+  }
+  if(e.ctrlKey && e.key==='v' && clipboard){
+    let node;
+    if(clipboard.className==='Rect') node=new Konva.Rect(clipboard.attrs);
+    else if(clipboard.className==='Circle') node=new Konva.Circle(clipboard.attrs);
+    else if(clipboard.className==='Line') node=new Konva.Line(clipboard.attrs);
+    else node=new Konva.Text(clipboard.attrs);
+    node.x(node.x()+24); node.y(node.y()+24);
+    const kind = clipboard.className==='Rect'?'rect':clipboard.className==='Circle'?'circle':clipboard.className==='Line'?'pen':'text';
+    node.shapeType = kind;
+    counters[kind]=(counters[kind]||0)+1; node.name(kind[0].toUpperCase()+kind.slice(1)+' '+counters[kind]);
+    node.draggable(true);
+    wireNode(node, kind);
+    layer.add(node); select(node); refreshLayers(); pushHistory();
+  }
+  if(e.ctrlKey && e.key==='z'){ e.preventDefault(); undo(); }
+  if(e.key==='v') document.querySelector('.fg-tool[data-tool="select"]').click();
+  if(e.key==='f') document.querySelector('.fg-tool[data-tool="frame"]').click();
+  if(e.key==='r') document.querySelector('.fg-tool[data-tool="rect"]').click();
+  if(e.key==='p') document.querySelector('.fg-tool[data-tool="pen"]').click();
+  if(e.key==='o') document.querySelector('.fg-tool[data-tool="circle"]').click();
+  if(e.key==='t') document.querySelector('.fg-tool[data-tool="text"]').click();
+});
+
+/* push history after drag/transform end */
+stage.on('dragend', pushHistory);
+tr.on('transformend', pushHistory);
+
+/* ---- global canvas export ---- */
+function exportCanvasPNG(){
+  tr.nodes([]); layer.batchDraw();
+  const url=stage.toDataURL({pixelRatio:2});
+  if(selected){ tr.nodes([selected]); layer.batchDraw(); }
+  const a=document.createElement('a'); a.href=url; a.download='nova-export.png'; a.click();
+}
+</script>
+</body>
+</html>
